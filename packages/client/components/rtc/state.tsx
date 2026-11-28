@@ -48,6 +48,15 @@ type State =
   | "CONNECTED"
   | "RECONNECTING";
 
+/**
+ * VortexiaChat: how many screen shares may run at the same time across the
+ * whole server (all voice channels together). Protects the small VPS.
+ */
+const MAX_SIMULTANEOUS_SCREENSHARES = 2;
+
+/** VortexiaChat: offer 1080p / source quality for screen share. */
+const ALLOW_HIGH_SCREENSHARE_QUALITY = false;
+
 export type VoiceLayout = "fullscreen" | "expanded" | "collapsed" | undefined;
 
 type ScreenShareQuality = Required<
@@ -442,7 +451,9 @@ class Voice {
     const limit = this.limits().video_resolution;
 
     // TODO: Add more resolutions to stream from if they're enabled. May tie into premium users in the future?
+    // VortexiaChat: only 720p 30FPS is offered to keep the server load low.
     if (
+      ALLOW_HIGH_SCREENSHARE_QUALITY &&
       (limit[0] === 0 || limit[0] >= 1920) &&
       (limit[1] === 0 || limit[1] >= 1080)
     ) {
@@ -478,6 +489,24 @@ class Voice {
     return qualities;
   }
 
+  /**
+   * VortexiaChat: count screen shares by other people that are running right now,
+   * across every voice channel of the current server (or this channel for DMs).
+   */
+  private countOtherScreenshares(): number {
+    const channel = this.channel();
+    if (!channel) return 0;
+    const me = this.room()?.localParticipant.identity;
+    const channels = channel.server ? channel.server.channels : [channel];
+    let count = 0;
+    for (const chan of channels) {
+      for (const participant of chan.voiceParticipants.values()) {
+        if (participant.userId !== me && participant.isScreensharing()) count++;
+      }
+    }
+    return count;
+  }
+
   async toggleScreenshare() {
     const room = this.room();
     if (!room) throw "invalid state";
@@ -489,6 +518,19 @@ class Voice {
 
       this.sound.playSound("streamEnd");
     } else {
+      // VortexiaChat: limit simultaneous screen shares on the server
+      const active = this.countOtherScreenshares();
+      if (active >= MAX_SIMULTANEOUS_SCREENSHARES) {
+        this.openModal({
+          type: "error2",
+          error: new Error(
+            `Сейчас на сервере уже идут ${active} демонстрации экрана — это максимум.\n` +
+              "Подождите, пока кто-нибудь закончит, и попробуйте снова.",
+          ),
+        });
+        return;
+      }
+
       // Exit fullscreen before starting a screen share (screen picker cannot show in fullscreen)
       if (document.fullscreenElement) document.exitFullscreen();
       const qualities = this.getEnabledScreenShareQualities();
@@ -525,7 +567,7 @@ class Voice {
         const chosenQuality =
           this.getEnabledScreenShareQualities()[
             this.#settings.screenShareQuality || "low"
-          ];
+          ] ?? qualities.low;
         const localTrack = await room.localParticipant.setScreenShareEnabled(
           true,
           {
