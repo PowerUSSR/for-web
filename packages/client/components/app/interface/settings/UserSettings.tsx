@@ -223,7 +223,7 @@ const Config: SettingsConfiguration<{ server: Server }> = {
           ],
         },
         {
-          title: "Stoat",
+          title: "VortexiaChat",
           entries: [
             {
               id: "bots",

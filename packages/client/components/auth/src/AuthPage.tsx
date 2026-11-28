@@ -78,7 +78,7 @@ const Hero = styled("section", {
     padding: "clamp(32px, 4vw, 62px)",
     color: "#fff",
     background:
-      "linear-gradient(145deg, #33294b 0%, #262038 62%, #211b31 100%)",
+      "linear-gradient(145deg, #173c36 0%, #0f2a26 62%, #0b201d 100%)",
     borderRadius: "clamp(28px, 3vw, 48px)",
 
     "@media (max-width: 980px)": {
@@ -95,7 +95,7 @@ const Brand = styled("div", {
   base: {
     position: "relative",
     zIndex: 1,
-    width: "132px",
+    width: "240px",
     height: "auto",
 
     display: "flex",
@@ -105,6 +105,11 @@ const Brand = styled("div", {
       width: "100%",
       height: "auto",
       fill: "currentColor",
+    },
+
+    // VortexiaChat: light name text on the dark hero panel
+    "& svg > path:last-of-type": {
+      fill: "#E1F5EE",
     },
   },
   variants: {
@@ -117,15 +122,43 @@ const Brand = styled("div", {
 
           "@media (max-width: 900px)": {
             display: "block",
-            width: "104px",
+            width: "160px",
             color: "var(--md-sys-color-on-surface)",
           },
 
           "@media (max-width: 460px)": {
-            width: "92px",
+            width: "140px",
           },
         },
+
+        // VortexiaChat: keep brand teal for the name on the light/dark page
+        "& svg > path:last-of-type": {
+          fill: "#1D9E75",
+        },
       },
+    },
+  },
+});
+
+// VortexiaChat: tagline under the logo on the login page
+const Tagline = styled("div", {
+  base: {
+    position: "relative",
+    zIndex: 1,
+    display: "flex",
+    flexDirection: "column",
+    gap: "6px",
+    marginTop: "18px",
+
+    "& span": {
+      fontSize: "1.25rem",
+      fontWeight: 500,
+      color: "#E1F5EE",
+    },
+
+    "& small": {
+      fontSize: "0.875rem",
+      color: "rgba(225, 245, 238, 0.6)",
     },
   },
 });
@@ -508,6 +541,10 @@ export function AuthPage(props: { children: JSX.Element }) {
           <Brand aria-hidden="true">
             <Wordmark />
           </Brand>
+          <Tagline>
+            <span>Корпоративный чат команды</span>
+            <small>на базе Stoat</small>
+          </Tagline>
           <AppUpsell />
         </Hero>
 

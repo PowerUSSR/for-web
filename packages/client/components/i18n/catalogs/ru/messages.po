@@ -818,7 +818,7 @@ msgstr "Проверьте почту! (Надеемся, она у вас не 
 
 #: components/auth/src/flows/FlowConfirmReset.tsx
 msgid "Choose a new password for your Stoat account."
-msgstr "Выберите новый пароль для своей учетной записи Stoat ."
+msgstr "Выберите новый пароль для своей учетной записи VortexiaChat."
 
 #: components/auth/src/flows/FlowLogin.tsx
 msgid "Choose a username"
@@ -1053,7 +1053,7 @@ msgstr "Не удалось найти то, что вы искали."
 
 #: components/instance/index.tsx
 msgid "Couldn't fetch Stoat configuration from {hStr}."
-msgstr "Не удалось получить конфигурацию Stoat из {hStr}."
+msgstr "Не удалось получить конфигурацию VortexiaChat из {hStr}."
 
 #: components/ui/components/design/ImageCropper.tsx
 msgid "Couldn't load this image."
@@ -1650,7 +1650,7 @@ msgstr "Чрезмерное насилие, кровавые сцены или 
 
 #: components/client/NotificationsController.ts
 msgid "Failed to enable notifications. Stoat does not have notification permission."
-msgstr "Не удалось включить уведомления. У Stoat нет разрешения на их отправку."
+msgstr "Не удалось включить уведомления. У VortexiaChat нет разрешения на их отправку."
 
 #: components/client/NotificationsController.ts
 msgid "Failed to enable push notifications. Please try again later."
@@ -1777,7 +1777,7 @@ msgstr "Скачайте приложение для Windows, macOS и Linux, ч
 
 #: components/ui/components/features/messaging/composition/picker/GifPicker.tsx
 msgid "Gifbox is our own GIF service, so you can keep sharing GIFs right here on Stoat."
-msgstr "Gifbox — наш собственный сервис GIF, так что вы можете продолжать делиться гифками прямо здесь, в Stoat."
+msgstr "Gifbox — наш собственный сервис GIF, так что вы можете продолжать делиться гифками прямо здесь, в VortexiaChat."
 
 #: components/ui/components/features/messaging/composition/picker/GifPicker.tsx
 msgid "GIFs are now powered by Gifbox"
@@ -1993,7 +1993,7 @@ msgstr "Присоедениться к серверу"
 
 #: components/auth/src/flows/FlowCreate.tsx
 msgid "Join Stoat"
-msgstr "Присоединиться к Stoat"
+msgstr "Присоединиться к VortexiaChat"
 
 #: components/app/interface/settings/user/Feedback.tsx
 #: src/interface/Home.tsx
@@ -2065,7 +2065,7 @@ msgstr "Подробнее"
 
 #: components/app/interface/settings/user/bots/MyBots.tsx
 msgid "Learn more about how to create bots on Stoat."
-msgstr "Узнать больше о создании ботов в Stoat."
+msgstr "Узнать больше о создании ботов в VortexiaChat."
 
 #: components/modal/modals/DeleteChannel.tsx
 #: components/modal/modals/LeaveServer.tsx
@@ -2422,11 +2422,11 @@ msgstr "Новый пароль"
 
 #: components/app/interface/channels/text/Message.tsx
 msgid "New to Stoat"
-msgstr "Новый в Stoat"
+msgstr "Новый в VortexiaChat"
 
 #: components/auth/src/AuthPage.tsx
 msgid "New to Stoat?"
-msgstr "Впервые в Stoat?"
+msgstr "Впервые в VortexiaChat?"
 
 #: components/app/interface/channels/text/Message.tsx
 msgid "New to the server"
@@ -3345,7 +3345,7 @@ msgstr "Основатель Stoat"
 
 #: components/app/interface/settings/server/roles/ServerRoleEditor.tsx
 msgid "Stoat rocks!"
-msgstr "Stoat — это круто!"
+msgstr "VortexiaChat — это круто!"
 
 #: components/app/interface/settings/user/Native.tsx
 msgid "Stoat will start in the system tray."
@@ -3660,7 +3660,7 @@ msgstr "Разблокировать пользователя"
 #. placeholder {0}: err.type
 #: components/i18n/errors.tsx
 msgid "Uncaught Stoat error: {0}"
-msgstr "Неожиданная ошибка Stoat: {0}"
+msgstr "Неожиданная ошибка VortexiaChat: {0}"
 
 #: components/app/interface/settings/user/notifications/Sounds.tsx
 #: components/ui/components/features/voice/callCard/VoiceCallCardActions.tsx
@@ -4133,7 +4133,7 @@ msgstr "Вы вышли из аккаунта"
 
 #: components/modal/modals/SignedOut.tsx
 msgid "You've been signed out of Stoat!"
-msgstr "Вы вышли из Stoat!"
+msgstr "Вы вышли из VortexiaChat!"
 
 #: components/i18n/errors.tsx
 msgid "You've reached your personal bot limit."

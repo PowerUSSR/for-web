@@ -60,16 +60,16 @@ export default defineConfig({
         type: "module",
       },
       manifest: {
-        name: "Stoat",
-        short_name: "Stoat",
-        description: "User-first open source chat platform.",
+        name: "VortexiaChat",
+        short_name: "VortexiaChat",
+        description: "Корпоративный чат команды",
         categories: ["communication", "chat", "messaging"],
         start_url: base,
         scope: pwaScope,
         display_override: ["window-controls-overlay"],
         display: "standalone",
         background_color: "#101823",
-        theme_color: "#101823",
+        theme_color: "#0F2A26",
         icons: [
           {
             src: `${base}assets/web/android-chrome-192x192.png`,
