@@ -289,6 +289,25 @@ class Voice {
       }
     });
 
+    // VortexiaChat: the server stream guard mutes screen shares above the limit.
+    // Stop our share properly and explain why.
+    room.addListener("trackMuted", (pub, participant) => {
+      if (
+        participant === room.localParticipant &&
+        pub.source === Track.Source.ScreenShare &&
+        this.screenshare()
+      ) {
+        this.toggleScreenshare();
+        this.openModal({
+          type: "error2",
+          error: new Error(
+            `Сервер остановил вашу демонстрацию экрана: одновременно может идти не больше ${MAX_SIMULTANEOUS_SCREENSHARES} трансляций (с учётом личных звонков).\n` +
+              "Подождите, пока кто-нибудь закончит, и попробуйте снова.",
+          ),
+        });
+      }
+    });
+
     room.addListener("participantConnected", () => {
       this.sound.playSound("userJoinVoice");
     });
