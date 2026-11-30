@@ -54,6 +54,17 @@ type State =
  */
 const MAX_SIMULTANEOUS_SCREENSHARES = 2;
 
+/**
+ * VortexiaChat: AFK ("Бездействие") channel, like in Discord.
+ * If you stay silent in a server voice channel for AFK_TIMEOUT_MINUTES,
+ * the client moves you to the voice channel whose name contains AFK_CHANNEL_NAME.
+ * Not applied while someone shares their screen in the channel, or in channels
+ * whose name contains one of AFK_EXEMPT_CHANNEL_NAMES.
+ */
+const AFK_TIMEOUT_MINUTES = 15;
+const AFK_CHANNEL_NAME = "бездействие";
+const AFK_EXEMPT_CHANNEL_NAMES = ["фильмы", "музыка"];
+
 /** VortexiaChat: offer 1080p / source quality for screen share. */
 const ALLOW_HIGH_SCREENSHARE_QUALITY = false;
 
@@ -69,6 +80,10 @@ type ScreenShareQuality = Required<
 
 class Voice {
   #settings: VoiceSettings;
+
+  /** VortexiaChat: last time we spoke (or joined), for the AFK channel */
+  #lastActivity = Date.now();
+  #afkTimer?: ReturnType<typeof setInterval>;
 
   channel: Accessor<Channel | undefined>;
   #setChannel: Setter<Channel | undefined>;
@@ -254,6 +269,7 @@ class Voice {
       this.#setRoom(room);
       this.#setChannel(channel);
       this.#setState("CONNECTING");
+      this.#lastActivity = Date.now();
       this.#setVideo(false);
       this.#setScreenshare(false);
     });
@@ -308,6 +324,13 @@ class Voice {
       }
     });
 
+    // VortexiaChat: remember when we last spoke, for the AFK channel
+    room.addListener("activeSpeakersChanged", (speakers) => {
+      if (speakers.includes(room.localParticipant)) {
+        this.#lastActivity = Date.now();
+      }
+    });
+
     room.addListener("participantConnected", () => {
       this.sound.playSound("userJoinVoice");
     });
@@ -354,9 +377,64 @@ class Voice {
     await room.connect(auth.url, auth.token, {
       autoSubscribe: false,
     });
+
+    // VortexiaChat: check for inactivity every 30 seconds
+    clearInterval(this.#afkTimer);
+    this.#afkTimer = setInterval(() => this.checkAfk(), 30_000);
+  }
+
+  /**
+   * VortexiaChat: move to the AFK ("Бездействие") channel after a long silence
+   */
+  private checkAfk() {
+    const room = this.room();
+    const channel = this.channel();
+    if (!room || !channel || this.state() !== "CONNECTED") return;
+
+    // only server voice channels, never private calls
+    const server = channel.server;
+    if (!server) return;
+
+    const name = (channel.name ?? "").toLowerCase();
+    if (name.includes(AFK_CHANNEL_NAME)) return;
+    if (AFK_EXEMPT_CHANNEL_NAMES.some((exempt) => name.includes(exempt)))
+      return;
+
+    // someone is sharing their screen here: people are watching, not AFK
+    const sharing =
+      this.screenshare() ||
+      Array.from(room.remoteParticipants.values()).some(
+        (p) => !!p.getTrackPublication(Track.Source.ScreenShare),
+      );
+    if (sharing || room.localParticipant.isSpeaking) {
+      this.#lastActivity = Date.now();
+      return;
+    }
+
+    if (Date.now() - this.#lastActivity < AFK_TIMEOUT_MINUTES * 60_000) return;
+
+    const afkChannel = server.channels.find(
+      (c) =>
+        c.isVoice && (c.name ?? "").toLowerCase().includes(AFK_CHANNEL_NAME),
+    );
+    if (!afkChannel) return;
+
+    this.connect(afkChannel)
+      .then(() =>
+        this.openModal({
+          type: "error2",
+          error: new Error(
+            `Вы молчали больше ${AFK_TIMEOUT_MINUTES} минут, поэтому вас перевели в канал «${afkChannel.name}».\n` +
+              "Чтобы вернуться, просто зайдите в нужный голосовой канал.",
+          ),
+        }),
+      )
+      .catch((e) => this.onErr(e));
   }
 
   disconnect() {
+    clearInterval(this.#afkTimer);
+    this.#afkTimer = undefined;
     this.device.releaseWakeLock();
     try {
       const room = this.room();
