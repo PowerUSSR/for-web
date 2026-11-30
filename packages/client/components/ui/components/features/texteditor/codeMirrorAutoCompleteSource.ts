@@ -38,6 +38,27 @@ const RE_mentionValidFor = /(?<!\p{L}\w)@[\p{L}\w\-+]*/u;
 const RE_roleValidFor = /(?<!\p{L}\w)@[\p{L}\w\-+]*/u;
 const RE_channelValidFor = /(?<!\p{L}\w)#[\p{L}\w\-+]*/u;
 
+/**
+ * VortexiaChat: suggest mass mentions when typing "@" in a server channel.
+ * Russian aliases (@все, @онлайн) and @all insert the real @everyone / @online.
+ */
+const MASS_MENTIONS: Completion[] = [
+  ["@everyone", "@everyone — все участники", "@everyone "],
+  ["@все", "@все — все участники", "@everyone "],
+  ["@all", "@all — все участники", "@everyone "],
+  ["@online", "@online — кто сейчас в сети", "@online "],
+  ["@онлайн", "@онлайн — кто сейчас в сети", "@online "],
+].map(
+  ([label, displayLabel, apply]) =>
+    ({
+      type: "role",
+      label,
+      displayLabel,
+      apply,
+      colour: "var(--md-sys-color-primary)",
+    }) as Completion,
+);
+
 export function codeMirrorAutoCompleteSource(
   searchSpace: Accessor<AutoCompleteSearchSpace>,
 ) {
@@ -138,7 +159,9 @@ export function codeMirrorAutoCompleteSource(
       case "@":
         return {
           from: token.from,
-          options: users(),
+          options: searchSpace()?.members
+            ? [...MASS_MENTIONS, ...users()]
+            : users(),
           validFor: RE_mentionValidFor,
         } as CompletionResult;
       case "%":
