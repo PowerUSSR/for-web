@@ -48,7 +48,9 @@ import {
 } from "../../../menus/UserContextMenu";
 
 import { createIsTimedOut } from "@revolt/common/lib/createIsTimedOut";
+import { parsePoll } from "@revolt/common/lib/vortexiaPoll";
 import { EditMessage } from "./EditMessage";
+import { PollCard } from "./PollCard";
 
 /**
  * Regex for matching URLs
@@ -125,6 +127,9 @@ export function Message(props: Props) {
   /**
    * Determine whether this message only contains a GIF
    */
+  // VortexiaChat: polls are drawn as a card instead of text + reactions
+  const poll = createMemo(() => parsePoll(props.message));
+
   const isOnlyGIF = () =>
     props.message.embeds &&
     props.message.embeds.length === 1 &&
@@ -384,6 +389,13 @@ export function Message(props: Props) {
           <Match when={props.editing}>
             <EditMessage message={props.message} />
           </Match>
+          <Match when={poll()}>
+            <PollCard
+              message={props.message}
+              poll={poll()!}
+              userId={client().user!.id}
+            />
+          </Match>
           <Match when={props.message.content && !isOnlyGIF()}>
             <BreakText>
               <Markdown content={props.message.content!} />
@@ -398,15 +410,17 @@ export function Message(props: Props) {
         <For each={props.message.embeds}>
           {(embed) => <Embed embed={embed} />}
         </For>
-        <Reactions
-          reactions={
-            props.message.reactions as never as Map<string, Set<string>>
-          }
-          interactions={props.message.interactions}
-          userId={client().user!.id}
-          addReaction={react}
-          removeReaction={unreact}
-        />
+        <Show when={!poll()}>
+          <Reactions
+            reactions={
+              props.message.reactions as never as Map<string, Set<string>>
+            }
+            interactions={props.message.interactions}
+            userId={client().user!.id}
+            addReaction={react}
+            removeReaction={unreact}
+          />
+        </Show>
       </MessageContainer>
     </MessageContext>
   );

@@ -114,6 +114,10 @@ export type Modals =
       client: Client;
     }
   | {
+      type: "vortexia_poll";
+      channel: Channel;
+    }
+  | {
       type: "delete_bot";
       bot: Bot;
       onDelete: () => void;

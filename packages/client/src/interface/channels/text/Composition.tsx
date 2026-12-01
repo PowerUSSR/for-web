@@ -51,7 +51,7 @@ export function MessageComposition(props: Props) {
   const { t } = useLingui();
   const client = useClient();
   const { limits } = useInstance();
-  const { showError } = useModals();
+  const { showError, openModal } = useModals();
 
   const isTimedOut = createIsTimedOut(
     () => props.channel.server?.member?.timeout,
@@ -414,6 +414,25 @@ export function MessageComposition(props: Props) {
                       <MessageBox.InlineIcon>
                         <IconButton onPress={triggerProps.onClickGif}>
                           <Symbol>gif</Symbol>
+                        </IconButton>
+                      </MessageBox.InlineIcon>
+                    </Show>
+                    <Show
+                      when={
+                        props.channel.type !== "SavedMessages" &&
+                        props.channel.havePermission("React")
+                      }
+                    >
+                      <MessageBox.InlineIcon>
+                        <IconButton
+                          onPress={() =>
+                            openModal({
+                              type: "vortexia_poll",
+                              channel: props.channel,
+                            })
+                          }
+                        >
+                          <Symbol>ballot</Symbol>
                         </IconButton>
                       </MessageBox.InlineIcon>
                     </Show>

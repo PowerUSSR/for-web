@@ -70,6 +70,7 @@ import { UserProfileModal } from "./modals/UserProfile";
 import { UserProfileMutualFriendsModal } from "./modals/UserProfileMutualFriends";
 import { UserProfileMutualGroupsModal } from "./modals/UserProfileMutualGroups";
 import { UserProfileRolesModal } from "./modals/UserProfileRoles";
+import { VortexiaPollModal } from "./modals/VortexiaPoll";
 
 /**
  * Render the modal
@@ -126,6 +127,8 @@ export function RenderModal(props: ActiveModal & { onClose: () => void }) {
       return <CreateWebhookModal {...modalProps} />;
     case "custom_status":
       return <CustomStatusModal {...modalProps} />;
+    case "vortexia_poll":
+      return <VortexiaPollModal {...modalProps} />;
     case "delete_bot":
       return <DeleteBotModal {...modalProps} />;
     case "delete_channel":
