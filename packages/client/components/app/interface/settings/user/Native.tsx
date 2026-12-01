@@ -42,6 +42,8 @@ declare global {
       ): void;
       screenPickerCallback(idx: number, audio: boolean): void;
       isWayland?(): Promise<boolean>;
+      /** VortexiaChat: running game reported by the Windows app */
+      onGameActivity?(callback: (game: string | null) => void): void;
     };
 
     desktopConfig: {
