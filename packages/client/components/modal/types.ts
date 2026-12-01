@@ -118,6 +118,12 @@ export type Modals =
       channel: Channel;
     }
   | {
+      type: "vortexia_soundboard";
+      client: Client;
+      server: Server;
+      play: (url: string) => Promise<void>;
+    }
+  | {
       type: "delete_bot";
       bot: Bot;
       onDelete: () => void;

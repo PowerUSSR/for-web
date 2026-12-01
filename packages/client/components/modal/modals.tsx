@@ -71,6 +71,7 @@ import { UserProfileMutualFriendsModal } from "./modals/UserProfileMutualFriends
 import { UserProfileMutualGroupsModal } from "./modals/UserProfileMutualGroups";
 import { UserProfileRolesModal } from "./modals/UserProfileRoles";
 import { VortexiaPollModal } from "./modals/VortexiaPoll";
+import { VortexiaSoundboardModal } from "./modals/VortexiaSoundboard";
 
 /**
  * Render the modal
@@ -129,6 +130,8 @@ export function RenderModal(props: ActiveModal & { onClose: () => void }) {
       return <CustomStatusModal {...modalProps} />;
     case "vortexia_poll":
       return <VortexiaPollModal {...modalProps} />;
+    case "vortexia_soundboard":
+      return <VortexiaSoundboardModal {...modalProps} />;
     case "delete_bot":
       return <DeleteBotModal {...modalProps} />;
     case "delete_channel":

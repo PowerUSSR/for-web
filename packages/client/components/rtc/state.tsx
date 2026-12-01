@@ -387,6 +387,28 @@ class Voice {
   }
 
   /**
+   * VortexiaChat soundboard: play a sound into the call for everyone
+   */
+  async playSoundboard(url: string) {
+    if (this.state() !== "CONNECTED" || !this.room()) {
+      throw new Error("Сначала зайдите в голосовой канал.");
+    }
+    if (!this.microphone()) {
+      throw new Error(
+        "Включите микрофон — звук идёт через него, иначе его никто не услышит.",
+      );
+    }
+    if (!this.voiceProcessor) {
+      throw new Error("Микрофон ещё не готов, попробуйте через секунду.");
+    }
+    const response = await fetch(url);
+    if (!response.ok) throw new Error("Не удалось загрузить звук.");
+    await this.voiceProcessor.playClip(await response.arrayBuffer());
+    // count as activity for the AFK channel
+    this.#lastActivity = Date.now();
+  }
+
+  /**
    * VortexiaChat: move to the AFK ("Бездействие") channel after a long silence
    */
   private checkAfk() {

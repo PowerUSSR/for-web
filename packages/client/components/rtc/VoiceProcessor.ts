@@ -71,6 +71,28 @@ export class VoiceProcessor implements TrackProcessor<
     this.updateNoiseSuppression(this.audioContext!);
   }
 
+  /**
+   * VortexiaChat soundboard: mix a short sound into what we send to the call,
+   * and play it on our own speakers too.
+   */
+  async playClip(data: ArrayBuffer, volume = 0.8): Promise<void> {
+    const context = this.audioContext;
+    if (!context || !this.destinationNode) {
+      throw new Error("Микрофон ещё не готов, попробуйте через секунду.");
+    }
+    if (context.state === "suspended") await context.resume();
+    const buffer = await context.decodeAudioData(data.slice(0));
+    const source = context.createBufferSource();
+    source.buffer = buffer;
+    const gain = context.createGain();
+    gain.gain.value = volume;
+    source.connect(gain);
+    gain.connect(this.destinationNode);
+    gain.connect(context.destination);
+    source.onended = () => gain.disconnect();
+    source.start();
+  }
+
   async init(opts: AudioProcessorOptions): Promise<void> {
     await RNNoiseNode.loadModule(
       opts.audioContext,

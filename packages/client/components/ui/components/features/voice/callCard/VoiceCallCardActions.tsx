@@ -4,7 +4,9 @@ import { Show } from "solid-js";
 import { useLingui } from "@lingui/solid/macro";
 import { styled } from "styled-system/jsx";
 
+import { useClient } from "@revolt/client";
 import { useInstance } from "@revolt/instance";
+import { useModals } from "@revolt/modal";
 import { useVoice } from "@revolt/rtc";
 import { useState } from "@revolt/state";
 import { Button, IconButton } from "@revolt/ui/components/design";
@@ -16,6 +18,8 @@ export function VoiceCallCardActions(props: { size: "xs" | "sm" }) {
   const navigate = useNavigate();
   const { t } = useLingui();
   const { limits } = useInstance();
+  const client = useClient();
+  const { openModal } = useModals();
 
   return (
     <Actions>
@@ -95,6 +99,25 @@ export function VoiceCallCardActions(props: { size: "xs" | "sm" }) {
           <Symbol>headset_off</Symbol>
         </Show>
       </IconButton>
+      <Show when={voice.channel()?.server}>
+        <IconButton
+          size={props.size}
+          variant="tonal"
+          onPress={() =>
+            openModal({
+              type: "vortexia_soundboard",
+              client: client(),
+              server: voice.channel()!.server!,
+              play: (url) => voice.playSoundboard(url),
+            })
+          }
+          use:floating={{
+            tooltip: { placement: "top", content: "Звуковая панель" },
+          }}
+        >
+          <Symbol>music_note</Symbol>
+        </IconButton>
+      </Show>
       <IconButton
         size={props.size}
         variant={limits().video && voice.video() ? "filled" : "tonal"}
