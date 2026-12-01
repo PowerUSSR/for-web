@@ -27,6 +27,7 @@ export function VortexiaSoundboardModal(
   const [busy, setBusy] = createSignal(false);
   const [cooldown, setCooldown] = createSignal(false);
   const [name, setName] = createSignal("");
+  const [fileName, setFileName] = createSignal("");
   let fileInput!: HTMLInputElement;
 
   async function load() {
@@ -61,6 +62,7 @@ export function VortexiaSoundboardModal(
       await uploadSound(props.client, props.server.id, name().trim(), file);
       setName("");
       fileInput.value = "";
+      setFileName("");
       await load();
     } catch (e) {
       setProblem((e as Error).message);
@@ -149,7 +151,21 @@ export function VortexiaSoundboardModal(
                 value={name()}
                 onInput={(e) => setName(e.currentTarget.value)}
               />
-              <input ref={fileInput} type="file" accept="audio/*" />
+              <input
+                ref={fileInput}
+                type="file"
+                accept="audio/*,.mp3,.ogg,.wav,.m4a"
+                style={{ display: "none" }}
+                onChange={(e) =>
+                  setFileName(e.currentTarget.files?.[0]?.name ?? "")
+                }
+              />
+              <FileRow>
+                <PickButton type="button" onClick={() => fileInput.click()}>
+                  📁 Выбрать файл
+                </PickButton>
+                <Text class="label">{fileName() || "Файл не выбран"}</Text>
+              </FileRow>
               <PlayButton type="button" disabled={busy()} onClick={add}>
                 {busy() ? "Загружаю…" : "➕ Добавить"}
               </PlayButton>
@@ -215,6 +231,28 @@ const AddBox = styled("div", {
     padding: "12px",
     borderRadius: "12px",
     background: "var(--md-sys-color-surface-container-high)",
+  },
+});
+
+const FileRow = styled("div", {
+  base: {
+    display: "flex",
+    alignItems: "center",
+    gap: "10px",
+    flexWrap: "wrap",
+  },
+});
+
+const PickButton = styled("button", {
+  base: {
+    padding: "8px 14px",
+    border: "1px solid var(--md-sys-color-outline)",
+    borderRadius: "10px",
+    background: "var(--md-sys-color-surface-container)",
+    color: "var(--md-sys-color-on-surface)",
+    font: "inherit",
+    cursor: "pointer",
+    "&:hover": { borderColor: "var(--md-sys-color-primary)" },
   },
 });
 
