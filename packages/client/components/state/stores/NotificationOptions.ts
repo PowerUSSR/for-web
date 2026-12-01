@@ -30,7 +30,8 @@ export const DEFAULT_STATES: {
 /**
  * Default state for servers
  */
-export const DEFAULT_SERVER_STATE: NotificationState = "mention";
+// VortexiaChat: small friends server, so notify about every message by default
+export const DEFAULT_SERVER_STATE: NotificationState = "all";
 
 export interface MuteState {
   until?: number;

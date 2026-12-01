@@ -135,7 +135,9 @@ export class SoundController {
       }
     }
     this.lastPlayedSound = sound;
-    this.node.play();
+    this.node.play()?.catch(() => {
+      // autoplay blocked until the user interacts with the page
+    });
     return true;
   }
 }

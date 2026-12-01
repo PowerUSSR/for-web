@@ -192,6 +192,15 @@ export function NotificationsWorker() {
       body = t`Sent ${message.attachments!.length} attachments`;
     }
 
+    // VortexiaChat: play the message sound even when desktop (pop-up)
+    // notifications are not allowed, like Discord does. The sound can still
+    // be turned off in Settings -> Notifications -> Sounds.
+    try {
+      sound.playSound("message");
+    } catch {
+      // ignore: the browser may block audio until the first click
+    }
+
     // Don't continue without notification permissions (iOS only has Notification in home screen apps)
     if (
       typeof Notification === "undefined" ||
@@ -199,8 +208,6 @@ export function NotificationsWorker() {
       state.settings.desktopNotificationsState !== "allowed"
     )
       return;
-
-    sound.playSound("message");
 
     const notification = new Notification(title!, {
       icon,
