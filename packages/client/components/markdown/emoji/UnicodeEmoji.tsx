@@ -2,6 +2,7 @@ import { ComponentProps, splitProps } from "solid-js";
 
 import emojiRegex from "emoji-regex";
 
+import env from "@revolt/common/lib/env";
 import { useState } from "@revolt/state";
 import { EmojiBase, toCodepoint } from ".";
 
@@ -75,11 +76,21 @@ export const isRegionalIndicator = (emoji: string): boolean => {
   return !!emoji.match(RE_UNICODE_EMOJI_REGIONAL_INDICATOR);
 };
 
+const EMOJI_BASE = (() => {
+  try {
+    return new URL(env.DEFAULT_API_URL, location.href).origin + "/emoji";
+  } catch {
+    return "https://static.stoat.chat/emoji";
+  }
+})();
+
 export function unicodeEmojiUrl(
   pack: UnicodeEmojiPacks = "fluent-3d",
   text: string,
 ) {
-  return `https://static.stoat.chat/emoji/${pack}/${toCodepoint(text)}.svg?v=1`;
+  // VortexiaChat: emoji come from our own server, which caches them from
+  // static.stoat.chat (slow from Russia), see the vortexia-extras service
+  return `${EMOJI_BASE}/${pack}/${toCodepoint(text)}.svg`;
 }
 
 /**
