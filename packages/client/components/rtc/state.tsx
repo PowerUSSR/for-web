@@ -65,8 +65,11 @@ const AFK_TIMEOUT_MINUTES = 15;
 const AFK_CHANNEL_NAME = "бездействие";
 const AFK_EXEMPT_CHANNEL_NAMES = ["фильмы", "музыка"];
 
-/** VortexiaChat: offer 1080p / source quality for screen share. */
-const ALLOW_HIGH_SCREENSHARE_QUALITY = false;
+/** VortexiaChat: offer 1080p 30 FPS for screen share. */
+const ALLOW_HIGH_SCREENSHARE_QUALITY = true;
+
+/** VortexiaChat: offer "Source 5FPS" (looks like a slideshow, so off). */
+const ALLOW_SOURCE_SCREENSHARE_QUALITY = false;
 
 export type VoiceLayout = "fullscreen" | "expanded" | "collapsed" | undefined;
 
@@ -548,7 +551,7 @@ class Voice {
     const limit = this.limits().video_resolution;
 
     // TODO: Add more resolutions to stream from if they're enabled. May tie into premium users in the future?
-    // VortexiaChat: only 720p 30FPS is offered to keep the server load low.
+    // VortexiaChat: 720p 30FPS and 1080p 30FPS are offered; "Source 5FPS" is off.
     if (
       ALLOW_HIGH_SCREENSHARE_QUALITY &&
       (limit[0] === 0 || limit[0] >= 1920) &&
@@ -561,6 +564,13 @@ class Voice {
         contentHint: "motion",
         encoding: ScreenSharePresets.h1080fps30.encoding,
       };
+    }
+
+    if (
+      ALLOW_SOURCE_SCREENSHARE_QUALITY &&
+      (limit[0] === 0 || limit[0] >= 1920) &&
+      (limit[1] === 0 || limit[1] >= 1080)
+    ) {
       const originalResolution = ScreenSharePresets.original.resolution;
       originalResolution.frameRate = 5;
       originalResolution.aspectRatio = 0;
