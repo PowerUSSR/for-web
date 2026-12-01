@@ -39,9 +39,12 @@ export function GameActivityWorker() {
         } catch {
           // storage is optional
         }
-        await user.edit({
-          status: { ...status, text: previous.length ? previous : undefined },
-        });
+        // an empty text is not enough to clear the status: it must be removed
+        if (previous.length) {
+          await user.edit({ status: { ...status, text: previous } });
+        } else {
+          await user.edit({ remove: ["StatusText"] });
+        }
       }
       applied = latest;
     } catch {
