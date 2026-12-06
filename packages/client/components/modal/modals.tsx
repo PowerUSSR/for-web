@@ -9,6 +9,7 @@ import { AddMembersToGroupModal } from "./modals/AddMembersToGroup";
 import { BanMemberModal } from "./modals/BanMember";
 import { BanNonMemberModal } from "./modals/BanNonMember";
 import { ChangelogModal } from "./modals/Changelog";
+import { VortexiaNewsModal } from "./modals/VortexiaNews";
 import { ChannelInfoModal } from "./modals/ChannelInfo";
 import { ChannelToggleMatureModal } from "./modals/ChannelToggleMature";
 import { CreateBotModal } from "./modals/CreateBot";
@@ -130,6 +131,8 @@ export function RenderModal(props: ActiveModal & { onClose: () => void }) {
       return <CustomStatusModal {...modalProps} />;
     case "vortexia_poll":
       return <VortexiaPollModal {...modalProps} />;
+    case "vortexia_news":
+      return <VortexiaNewsModal {...modalProps} />;
     case "vortexia_soundboard":
       return <VortexiaSoundboardModal {...modalProps} />;
     case "delete_bot":

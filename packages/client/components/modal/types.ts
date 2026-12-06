@@ -55,6 +55,7 @@ export type Modals =
   | {
       type: "changelog";
       changelog: ChangelogResponse;
+      client: Client;
     }
   | {
       type: "channel_info";
@@ -116,6 +117,10 @@ export type Modals =
   | {
       type: "vortexia_poll";
       channel: Channel;
+    }
+  | {
+      type: "vortexia_news";
+      client: Client;
     }
   | {
       type: "vortexia_soundboard";

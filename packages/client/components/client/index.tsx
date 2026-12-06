@@ -45,7 +45,8 @@ export function ClientContext(props: {
     if (!controller.isLoggedIn() || fetchedChangelog) return;
     fetchedChangelog = true;
 
-    fetchLatestChangelog().then((changelog) => {
+    const client = controller.instance.client;
+    fetchLatestChangelog(client).then((changelog) => {
       if (!changelog) return;
       if (state["release-notes"].lastSeenId === changelog.id) return;
 
@@ -54,6 +55,7 @@ export function ClientContext(props: {
       openModal({
         type: "changelog",
         changelog,
+        client,
       });
     });
   });

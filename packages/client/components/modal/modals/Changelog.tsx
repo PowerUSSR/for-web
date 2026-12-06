@@ -1,14 +1,19 @@
-import { Trans } from "@lingui/solid/macro";
-import { styled } from "styled-system/jsx";
+import type { Client } from "stoat.js";
 
-import { useTime } from "@revolt/i18n";
-import { renderChangelogMarkdown } from "@revolt/markdown";
+import { fetchLatestNews } from "@revolt/common/lib/vortexiaNews";
+import type { NewsPost } from "@revolt/common/lib/vortexiaNews";
 import { Column, Dialog, DialogProps } from "@revolt/ui";
 import type { DialogAction } from "@revolt/ui/components/design/Dialog";
 
+import { useModals } from "..";
 import { Modals } from "../types";
+import { NewsCard } from "./VortexiaNews";
 
-export interface ChangelogResponse {
+// VortexiaChat: «What's new» shows our own updates (from our server)
+// instead of Stoat's English changelog from changelog.stoat.chat.
+export type ChangelogResponse = NewsPost;
+
+export interface StoatChangelogResponse {
   id: string;
   title: string;
   markdown_content: string;
@@ -22,7 +27,13 @@ export interface ChangelogResponse {
 
 const CHANGELOG_ENDPOINT = "https://changelog.stoat.chat/v1/changelogs/latest";
 
-export async function fetchLatestChangelog(): Promise<ChangelogResponse | null> {
+export async function fetchLatestChangelog(
+  client: Client,
+): Promise<ChangelogResponse | null> {
+  return fetchLatestNews(client);
+}
+
+export async function fetchStoatChangelog(): Promise<StoatChangelogResponse | null> {
   try {
     const response = await fetch(CHANGELOG_ENDPOINT, {
       headers: { Accept: "application/json" },
@@ -32,7 +43,7 @@ export async function fetchLatestChangelog(): Promise<ChangelogResponse | null> 
       return null;
     }
 
-    const data = (await response.json()) as Partial<ChangelogResponse>;
+    const data = (await response.json()) as Partial<StoatChangelogResponse>;
 
     if (
       typeof data?.id !== "string" ||
@@ -43,7 +54,7 @@ export async function fetchLatestChangelog(): Promise<ChangelogResponse | null> 
       return null;
     }
 
-    return data as ChangelogResponse;
+    return data as StoatChangelogResponse;
   } catch {
     return null;
   }
@@ -52,28 +63,27 @@ export async function fetchLatestChangelog(): Promise<ChangelogResponse | null> 
 export function ChangelogModal(
   props: DialogProps & Modals & { type: "changelog" },
 ) {
-  const dayjs = useTime();
-  const actions: DialogAction[] = [{ text: <Trans>Close</Trans> }];
+  const { openModal } = useModals();
+  const actions: DialogAction[] = [
+    {
+      text: "Все обновления",
+      onClick: () => {
+        openModal({ type: "vortexia_news", client: props.client });
+      },
+    },
+    { text: "Закрыть" },
+  ];
 
   return (
     <Dialog
       show={props.show}
       onClose={props.onClose}
-      title={<Trans>What's new</Trans>}
+      title="📢 Новое в VortexiaChat"
       actions={actions}
     >
       <Column>
-        <Subtitle>{dayjs(props.changelog.published_at).format("LL")}</Subtitle>
-        <div>{renderChangelogMarkdown(props.changelog.markdown_content)}</div>
+        <NewsCard post={props.changelog} />
       </Column>
     </Dialog>
   );
 }
-
-const Subtitle = styled("span", {
-  base: {
-    marginBlockEnd: "var(--gap-md)",
-    fontSize: "0.875rem",
-    color: "var(--md-sys-color-on-surface-variant)",
-  },
-});
