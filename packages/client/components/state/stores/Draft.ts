@@ -374,8 +374,14 @@ export class Draft extends AbstractStore<"draft", TypeDraft> {
         if (!success) {
           // VortexiaChat: mark the message as failed with a clear reason
           // instead of leaving it stuck on "Sending..."
-          const type = (response as unknown as { type?: string } | null)?.type;
-          const error = uploadErrorText(type, xhr.status, file.name);
+          const res = response as unknown as {
+            type?: string;
+            reason?: string;
+          } | null;
+          const error =
+            res?.type === "VortexiaBlocked" && res.reason
+              ? `🛡️ «${file.name}» не отправлен: ${res.reason}.`
+              : uploadErrorText(res?.type, xhr.status, file.name);
           this.set(
             "outbox",
             channel.id,
@@ -801,7 +807,7 @@ function uploadErrorText(
     case "PayloadTooLarge":
       return `❌ «${fileName}»: файл слишком большой.`;
     case "InternalError":
-      return `🛡️ «${fileName}»: сервер отклонил файл — антивирус счёл его опасным или произошла ошибка сервера.`;
+      return `❌ «${fileName}»: ошибка сервера при загрузке, попробуйте ещё раз.`;
   }
   if (status === 0) return `❌ «${fileName}»: нет связи с сервером, попробуйте ещё раз.`;
   if (status === 413) return `❌ «${fileName}»: файл слишком большой.`;
