@@ -1,11 +1,12 @@
 import type { Client } from "stoat.js";
 
-import { fetchLatestNews } from "@revolt/common/lib/vortexiaNews";
 import type { NewsPost } from "@revolt/common/lib/vortexiaNews";
+import { fetchLatestNews } from "@revolt/common/lib/vortexiaNews";
 import { Column, Dialog, DialogProps } from "@revolt/ui";
 import type { DialogAction } from "@revolt/ui/components/design/Dialog";
 
-import { useModals } from "..";
+import { useNavigate } from "@revolt/routing";
+
 import { Modals } from "../types";
 import { NewsCard } from "./VortexiaNews";
 
@@ -63,12 +64,12 @@ export async function fetchStoatChangelog(): Promise<StoatChangelogResponse | nu
 export function ChangelogModal(
   props: DialogProps & Modals & { type: "changelog" },
 ) {
-  const { openModal } = useModals();
+  const navigate = useNavigate();
   const actions: DialogAction[] = [
     {
       text: "Все обновления",
       onClick: () => {
-        openModal({ type: "vortexia_news", client: props.client });
+        navigate("/news");
       },
     },
     { text: "Закрыть" },

@@ -18,10 +18,11 @@ import { styled } from "styled-system/jsx";
 import { ServerFolderContextMenu } from "@revolt/app/menus";
 import { useClient } from "@revolt/client";
 import { useDevice } from "@revolt/common";
+import { hasUnreadNews } from "@revolt/common/lib/vortexiaNews";
 import { useInstance } from "@revolt/instance";
 import { KeybindAction, createKeybind } from "@revolt/keybinds";
 import { useModals } from "@revolt/modal";
-import { useNavigate } from "@revolt/routing";
+import { useLocation, useNavigate } from "@revolt/routing";
 import { ResolvedEntry, useState } from "@revolt/state";
 import {
   Avatar,
@@ -128,6 +129,10 @@ export const ServerList = (props: Props) => {
 
   createKeybind(KeybindAction.NAVIGATION_SERVER_UP, () => navigateServer(-1));
   createKeybind(KeybindAction.NAVIGATION_SERVER_DOWN, () => navigateServer(1));
+
+  // VortexiaChat: is the «Обновления VortexiaChat» page open?
+  const location = useLocation();
+  const onNewsPage = () => location.pathname.startsWith("/news");
 
   const homeNotifications = createMemo(() => {
     return client().users.filter((user) => user.relationship === "Incoming")
@@ -269,7 +274,8 @@ export const ServerList = (props: Props) => {
       <div use:invisibleScrollable={{ direction: "y", class: listBase() }}>
         <a
           class={entryContainer({
-            indicator: !props.selectedServer() ? "selected" : undefined,
+            indicator:
+              !props.selectedServer() && !onNewsPage() ? "selected" : undefined,
           })}
           href="/app"
           use:floating={{
@@ -292,6 +298,36 @@ export const ServerList = (props: Props) => {
                   unread={homeNotifications() !== 0}
                   count={homeNotifications()}
                 />
+              </Show>
+            }
+          />
+        </a>
+        {/* VortexiaChat: official updates feed, under the home button */}
+        <a
+          class={entryContainer({
+            indicator: onNewsPage()
+              ? "selected"
+              : hasUnreadNews()
+                ? "alert"
+                : undefined,
+          })}
+          href="/news"
+          use:floating={{
+            tooltip: {
+              content: hasUnreadNews()
+                ? "Обновления VortexiaChat — есть новое!"
+                : "Обновления VortexiaChat",
+              placement: "right",
+            },
+          }}
+        >
+          <Avatar
+            size={42}
+            src="/assets/web/android-chrome-192x192.png"
+            holepunch={hasUnreadNews() ? "top-right" : undefined}
+            overlay={
+              <Show when={hasUnreadNews()}>
+                <Unreads.Graphic unread count={0} />
               </Show>
             }
           />

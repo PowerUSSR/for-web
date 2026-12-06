@@ -1,3 +1,5 @@
+import { createSignal } from "solid-js";
+
 import type { Client } from "stoat.js";
 
 import env from "./env";
@@ -57,11 +59,48 @@ async function call<T>(
   return body;
 }
 
+// ---- unread dot on the «Обновления» icon in the left bar ----
+
+const SEEN_KEY = "vortexia:news-feed-seen";
+
+function readSeen() {
+  try {
+    return localStorage.getItem(SEEN_KEY);
+  } catch {
+    return null;
+  }
+}
+
+const [latestNewsId, setLatestNewsId] = createSignal<string | null>(null);
+const [feedSeenId, setFeedSeenId] = createSignal<string | null>(readSeen());
+
+/**
+ * Is there a post the user has not seen in the feed yet?
+ */
+export const hasUnreadNews = () =>
+  !!latestNewsId() && latestNewsId() !== feedSeenId();
+
+/**
+ * Called when the feed is opened: the newest post counts as seen
+ */
+export function markNewsFeedSeen(id: string | undefined) {
+  if (!id) return;
+  setLatestNewsId((current) => current ?? id);
+  setFeedSeenId(id);
+  try {
+    localStorage.setItem(SEEN_KEY, id);
+  } catch {
+    // storage may be unavailable, the dot just comes back next time
+  }
+}
+
 export async function fetchLatestNews(
   client: Client,
 ): Promise<NewsPost | null> {
   try {
-    return await call<NewsPost>(client, "/latest");
+    const post = await call<NewsPost>(client, "/latest");
+    setLatestNewsId(post.id);
+    return post;
   } catch {
     return null;
   }

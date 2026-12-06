@@ -40,6 +40,16 @@ export function ClientContext(props: {
   const controller = new ClientController(state, instance, setReady);
   onCleanup(() => controller.dispose());
 
+  // VortexiaChat: look for a new post every 15 minutes (lights the dot)
+  const newsTimer = setInterval(
+    () => {
+      if (controller.isLoggedIn())
+        void fetchLatestChangelog(controller.instance.client);
+    },
+    15 * 60 * 1000,
+  );
+  onCleanup(() => clearInterval(newsTimer));
+
   let fetchedChangelog = false;
   createEffect(() => {
     if (!controller.isLoggedIn() || fetchedChangelog) return;

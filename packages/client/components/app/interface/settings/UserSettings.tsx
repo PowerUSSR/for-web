@@ -8,6 +8,7 @@ import { useClient, useClientLifecycle } from "@revolt/client";
 import { useInstance } from "@revolt/instance";
 import { useUser } from "@revolt/markdown/users";
 import { useModals } from "@revolt/modal";
+import { useNavigate } from "@revolt/routing";
 import { ColouredText, Column, Text, iconSize } from "@revolt/ui";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
@@ -115,6 +116,7 @@ const Config: SettingsConfiguration<{ server: Server }> = {
     const { logout } = useClientLifecycle();
     const { limits, config } = useInstance();
     const client = useClient();
+    const navigate = useNavigate();
 
     return {
       context: null!,
@@ -320,7 +322,8 @@ const Config: SettingsConfiguration<{ server: Server }> = {
           entries: [
             {
               onClick: () => {
-                openModal({ type: "vortexia_news", client: client() });
+                onClose?.();
+                navigate("/news");
               },
               icon: <MdCampaign {...iconSize(20)} />,
               title: <Trans>What's New</Trans>,

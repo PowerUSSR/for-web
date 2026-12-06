@@ -10,6 +10,7 @@ import {
   checkNewsImages,
   deleteNews,
   fetchNews,
+  markNewsFeedSeen,
   newsImageUrl,
   publishNews,
 } from "@revolt/common/lib/vortexiaNews";
@@ -73,11 +74,10 @@ export function NewsCard(props: { post: NewsPost; onDelete?: () => void }) {
 }
 
 /**
- * VortexiaChat: «Обновления VortexiaChat» — all posts + publishing for the admin
+ * VortexiaChat: the feed — all posts + publishing for the admin.
+ * Used on the «Обновления VortexiaChat» page and in the dialog.
  */
-export function VortexiaNewsModal(
-  props: DialogProps & Modals & { type: "vortexia_news" },
-) {
+export function NewsFeed(props: { client: Client }) {
   const [posts, setPosts] = createSignal<NewsPost[]>();
   const [canPublish, setCanPublish] = createSignal(false);
   const [writing, setWriting] = createSignal(false);
@@ -85,7 +85,9 @@ export function VortexiaNewsModal(
 
   async function load() {
     try {
-      setPosts(await fetchNews(props.client));
+      const list = await fetchNews(props.client);
+      setPosts(list);
+      markNewsFeedSeen(list[0]?.id);
     } catch (e) {
       setProblem((e as Error).message);
     }
@@ -108,56 +110,67 @@ export function VortexiaNewsModal(
   }
 
   return (
+    <Column>
+      <Show when={canPublish() && !writing()}>
+        <MainButton type="button" onClick={() => setWriting(true)}>
+          ✏️ Опубликовать обновление
+        </MainButton>
+      </Show>
+      <Show when={writing()}>
+        <PublishForm
+          client={props.client}
+          onCancel={() => setWriting(false)}
+          onDone={async () => {
+            setWriting(false);
+            await load();
+          }}
+        />
+      </Show>
+
+      <Show when={problem()}>
+        <Text class="label">⚠️ {problem()}</Text>
+      </Show>
+
+      <Show
+        when={posts()}
+        fallback={
+          <Show when={!problem()}>
+            <Text class="label">Загружаю обновления…</Text>
+          </Show>
+        }
+      >
+        <Show
+          when={posts()!.length}
+          fallback={<Text class="label">Обновлений пока нет.</Text>}
+        >
+          <For each={posts()}>
+            {(post) => (
+              <NewsCard
+                post={post}
+                onDelete={canPublish() ? () => remove(post) : undefined}
+              />
+            )}
+          </For>
+        </Show>
+      </Show>
+    </Column>
+  );
+}
+
+/**
+ * VortexiaChat: the feed in a dialog
+ */
+export function VortexiaNewsModal(
+  props: DialogProps & Modals & { type: "vortexia_news" },
+) {
+  return (
     <Dialog
       show={props.show}
       onClose={props.onClose}
       title="📢 Обновления VortexiaChat"
       actions={[{ text: "Закрыть" }]}
     >
-      <Column>
-        <Show when={canPublish() && !writing()}>
-          <MainButton type="button" onClick={() => setWriting(true)}>
-            ✏️ Опубликовать обновление
-          </MainButton>
-        </Show>
-        <Show when={writing()}>
-          <PublishForm
-            client={props.client}
-            onCancel={() => setWriting(false)}
-            onDone={async () => {
-              setWriting(false);
-              await load();
-            }}
-          />
-        </Show>
-
-        <Show when={problem()}>
-          <Text class="label">⚠️ {problem()}</Text>
-        </Show>
-
-        <Show
-          when={posts()}
-          fallback={
-            <Show when={!problem()}>
-              <Text class="label">Загружаю обновления…</Text>
-            </Show>
-          }
-        >
-          <Show
-            when={posts()!.length}
-            fallback={<Text class="label">Обновлений пока нет.</Text>}
-          >
-            <For each={posts()}>
-              {(post) => (
-                <NewsCard
-                  post={post}
-                  onDelete={canPublish() ? () => remove(post) : undefined}
-                />
-              )}
-            </For>
-          </Show>
-        </Show>
-      </Column>
+      <NewsFeed client={props.client} />
     </Dialog>
   );
 }

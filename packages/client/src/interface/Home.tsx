@@ -19,10 +19,10 @@ import {
 } from "@revolt/ui";
 
 import MdAddCircle from "@material-design-icons/svg/filled/add_circle.svg?component-solid";
+import MdCampaign from "@material-design-icons/svg/filled/campaign.svg?component-solid";
 import MdExplore from "@material-design-icons/svg/filled/explore.svg?component-solid";
 import MdGroups3 from "@material-design-icons/svg/filled/groups_3.svg?component-solid";
 import MdHome from "@material-design-icons/svg/filled/home.svg?component-solid";
-import MdCampaign from "@material-design-icons/svg/filled/campaign.svg?component-solid";
 import MdRateReview from "@material-design-icons/svg/filled/rate_review.svg?component-solid";
 import MdSettings from "@material-design-icons/svg/filled/settings.svg?component-solid";
 
@@ -178,9 +178,7 @@ export function HomePage() {
             </Switch>
             <CategoryButton
               variant="tertiary"
-              onClick={() =>
-                openModal({ type: "vortexia_news", client: client()! })
-              }
+              onClick={() => navigate("/news")}
               description="Что нового появилось в чате: патчи, фишки, исправления."
               icon={<MdCampaign />}
             >
