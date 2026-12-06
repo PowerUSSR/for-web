@@ -13,7 +13,9 @@ so autumn talks to it exactly as it would talk to ClamAV, but instead of a
        - Team Cymru Malware Hash Registry (DNS lookup, no key needed);
        - Kaspersky Threat Intelligence Portal (only if KASPERSKY_API_KEY is set);
        - an optional local list of blocked fingerprints (/data/blocklist.txt);
-  3. answers autumn "FOUND" (upload is rejected) or "OK" (upload is saved).
+  3. for .zip archives, also opens the archive in memory and checks the
+     fingerprint of every file inside it (up to sensible limits);
+  4. answers autumn "FOUND" (upload is rejected) or "OK" (upload is saved).
 
 If a database cannot be reached in time, that database is skipped and the file
 is allowed ("fail-open"), so the chat keeps working when a service is down.
@@ -23,6 +25,7 @@ Only the Python standard library is used: no third-party packages.
 
 import asyncio
 import hashlib
+import io
 import json
 import logging
 import os
@@ -31,6 +34,7 @@ import struct
 import time
 import urllib.error
 import urllib.request
+import zipfile
 from collections import OrderedDict
 from concurrent.futures import ThreadPoolExecutor
 
@@ -43,6 +47,10 @@ USE_CYMRU = os.environ.get("USE_CYMRU", "1") != "0"
 BLOCKLIST_FILE = os.environ.get("BLOCKLIST_FILE", "/data/blocklist.txt")
 LOG_FILE = os.environ.get("LOG_FILE", "/data/scan.log")
 CACHE_SIZE = 5000
+# .zip archives up to this size are opened and every file inside is checked
+ZIP_MAX_BYTES = int(os.environ.get("ZIP_MAX_BYTES", str(25 * 1024 * 1024)))
+ZIP_MAX_FILES = int(os.environ.get("ZIP_MAX_FILES", "50"))
+ZIP_MAX_UNPACKED = int(os.environ.get("ZIP_MAX_UNPACKED", str(200 * 1024 * 1024)))
 
 # Kaspersky verdicts that mean "this is a virus" (others are only logged)
 KASPERSKY_BLOCK = {"Malware"}
@@ -155,6 +163,46 @@ async def verdict(sha256: str):
     return result
 
 
+def zip_inner_hashes(data: bytes) -> list:
+    """SHA-256 of every file inside a .zip (no files are written to disk).
+
+    Limits protect the server from "zip bombs": at most ZIP_MAX_FILES files and
+    ZIP_MAX_UNPACKED bytes in total are unpacked; encrypted files are skipped.
+    """
+    hashes = []
+    unpacked = 0
+    try:
+        with zipfile.ZipFile(io.BytesIO(data)) as zf:
+            for info in zf.infolist():
+                if info.is_dir():
+                    continue
+                if len(hashes) >= ZIP_MAX_FILES:
+                    log.info("zip: more than %d files, rest not checked", ZIP_MAX_FILES)
+                    break
+                if info.flag_bits & 0x1:  # password-protected entry
+                    log.info("zip: encrypted entry %r not checked", info.filename)
+                    continue
+                h = hashlib.sha256()
+                try:
+                    with zf.open(info) as f:
+                        while True:
+                            chunk = f.read(65536)
+                            if not chunk:
+                                break
+                            unpacked += len(chunk)
+                            if unpacked > ZIP_MAX_UNPACKED:
+                                log.info("zip: unpacked size limit reached, rest not checked")
+                                return hashes
+                            h.update(chunk)
+                except (zipfile.BadZipFile, NotImplementedError, RuntimeError, OSError) as e:
+                    log.info("zip: cannot read %r: %s", info.filename, e)
+                    continue
+                hashes.append(h.hexdigest())
+    except zipfile.BadZipFile:
+        pass  # not a real zip archive
+    return hashes
+
+
 # ---------- clamd protocol ----------
 
 async def read_command(reader: asyncio.StreamReader) -> bytes:
@@ -178,6 +226,8 @@ async def handle(reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> 
             started = time.monotonic()
             h = hashlib.sha256()
             total = 0
+            zip_buf = bytearray()
+            maybe_zip = None  # decided from the first bytes
             while True:
                 size = struct.unpack(">I", await asyncio.wait_for(reader.readexactly(4), timeout=60))[0]
                 if size == 0:
@@ -193,8 +243,25 @@ async def handle(reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> 
                         raise asyncio.IncompleteReadError(b"", remaining)
                     h.update(chunk)
                     remaining -= len(chunk)
+                    if maybe_zip is None and len(zip_buf) + len(chunk) >= 4:
+                        maybe_zip = bytes((zip_buf + chunk)[:4]) == b"PK\x03\x04"
+                    if maybe_zip is not False:
+                        if len(zip_buf) + len(chunk) <= ZIP_MAX_BYTES:
+                            zip_buf += chunk
+                        else:
+                            maybe_zip = False
+                            zip_buf = bytearray()
             sha256 = h.hexdigest()
             infected, reason = await verdict(sha256)
+            if not infected and maybe_zip and zip_buf:
+                loop = asyncio.get_running_loop()
+                inner = await loop.run_in_executor(_pool, zip_inner_hashes, bytes(zip_buf))
+                zip_buf = bytearray()
+                results = await asyncio.gather(*(verdict(x) for x in inner))
+                bad = [r for (bad_, r) in results if bad_]
+                if bad:
+                    infected, reason = True, "InZip-" + bad[0]
+                log.info("zip %s: %d files inside checked", sha256, len(inner))
             ms = int((time.monotonic() - started) * 1000)
             if infected:
                 log.warning("BLOCKED %s (%d bytes, %s, %d ms)", sha256, total, reason, ms)
