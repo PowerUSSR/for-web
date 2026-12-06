@@ -806,6 +806,13 @@ class Voice {
     }
   }
 
+  /**
+   * VortexiaChat: voice channels have no text chat, so the call fills the page
+   */
+  expandLayout() {
+    this.#setLayout("expanded");
+  }
+
   resetLayout() {
     this.#setLayout();
   }

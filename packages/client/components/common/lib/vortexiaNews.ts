@@ -57,7 +57,9 @@ async function call<T>(
   return body;
 }
 
-export async function fetchLatestNews(client: Client): Promise<NewsPost | null> {
+export async function fetchLatestNews(
+  client: Client,
+): Promise<NewsPost | null> {
   try {
     return await call<NewsPost>(client, "/latest");
   } catch {
@@ -83,7 +85,9 @@ export async function canPublishNews(client: Client): Promise<boolean> {
 export function checkNewsImages(files: File[]) {
   for (const file of files) {
     if (!/^image\/(png|jpeg|webp|gif)$/.test(file.type)) {
-      throw new Error(`«${file.name}» — не картинка. Подойдут JPG, PNG, WebP, GIF.`);
+      throw new Error(
+        `«${file.name}» — не картинка. Подойдут JPG, PNG, WebP, GIF.`,
+      );
     }
     if (file.size > NEWS_MAX_IMAGE_BYTES) {
       throw new Error(`«${file.name}» весит больше 8 МБ.`);

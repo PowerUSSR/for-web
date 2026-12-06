@@ -22,10 +22,7 @@ import { Modals } from "../types";
 /**
  * VortexiaChat: one news post (cover, title, date, text, photos)
  */
-export function NewsCard(props: {
-  post: NewsPost;
-  onDelete?: () => void;
-}) {
+export function NewsCard(props: { post: NewsPost; onDelete?: () => void }) {
   const dayjs = useTime();
 
   return (
@@ -44,7 +41,11 @@ export function NewsCard(props: {
           <span>·</span>
           <span>{dayjs(props.post.published_at).format("LL")}</span>
           <Show when={props.onDelete}>
-            <DeleteButton type="button" title="Удалить" onClick={props.onDelete}>
+            <DeleteButton
+              type="button"
+              title="Удалить"
+              onClick={props.onDelete}
+            >
               🗑
             </DeleteButton>
           </Show>
@@ -230,7 +231,9 @@ function PublishForm(props: {
 
   return (
     <FormBox>
-      <Text class="label">Новое обновление (публикуется от имени VortexiaChat)</Text>
+      <Text class="label">
+        Новое обновление (публикуется от имени VortexiaChat)
+      </Text>
       <Input
         type="text"
         maxlength={120}

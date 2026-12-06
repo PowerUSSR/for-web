@@ -5,6 +5,7 @@ import {
   Match,
   Show,
   Switch,
+  createEffect,
   createMemo,
   createSignal,
 } from "solid-js";
@@ -535,9 +536,16 @@ function Entry(
     props.channel.server?.havePermission("InviteOthers"),
   );
 
+  // VortexiaChat: voice channels have no chat, so they never show "unread";
+  // old messages left in them are marked as read in the background
+  createEffect(() => {
+    if (props.channel.isVoice && props.channel.unread) props.channel.ack();
+  });
+
   const alertState = createMemo(
     () =>
       !props.active &&
+      !props.channel.isVoice &&
       props.channel.unread &&
       (props.channel.mentions?.size || true),
   );
@@ -551,7 +559,7 @@ function Entry(
         ? "active"
         : state.notifications.isChannelMuted(props.channel)
           ? "muted"
-          : props.channel.unread
+          : props.channel.unread && !props.channel.isVoice
             ? "active"
             : "normal",
   );
@@ -562,7 +570,19 @@ function Entry(
         href={`/server/${props.channel.serverId}/channel/${props.channel.id}`}
         use:floating={props.menuGenerator(props.channel)}
         size="normal"
-        data-unread={props.channel.unread ? "" : undefined}
+        data-unread={
+          props.channel.unread && !props.channel.isVoice ? "" : undefined
+        }
+        onClick={() => {
+          // VortexiaChat: one click on a voice channel = join the call
+          if (
+            props.channel.isVoice &&
+            !inCall() &&
+            props.channel.havePermission("Connect")
+          ) {
+            void voice.connect(props.channel);
+          }
+        }}
         data-mentions={props.channel.mentions?.size || undefined}
         alert={alertState()}
         attention={attentionState()}
