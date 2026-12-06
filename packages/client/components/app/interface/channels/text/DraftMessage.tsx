@@ -70,6 +70,9 @@ export function DraftMessage(props: Props) {
       <BreakText>
         <Markdown content={props.draft.content!} />
       </BreakText>
+      <Show when={props.draft.error}>
+        <UploadError>{props.draft.error}</UploadError>
+      </Show>
       <For each={props.draft.files}>
         {(id) => {
           const file = state.draft.getFile(id);
@@ -78,7 +81,7 @@ export function DraftMessage(props: Props) {
           return (
             <>
               <Text class="label">
-                Uploading file `{file.file.name}`...{" "}
+                Загрузка файла «{file.file.name}»...{" "}
                 {(file.uploadProgress[0]() * 100).toFixed()}%
               </Text>
               <Switch>
@@ -103,6 +106,17 @@ export function DraftMessage(props: Props) {
     </MessageContainer>
   );
 }
+
+/**
+ * VortexiaChat: reason the upload failed
+ */
+const UploadError = styled("div", {
+  base: {
+    color: "var(--md-sys-color-error)",
+    fontWeight: 500,
+    marginBlock: "4px",
+  },
+});
 
 /**
  * Break all text and prevent overflow from math blocks

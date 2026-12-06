@@ -37,6 +37,11 @@ export type UnsentMessage = {
    * Status
    */
   status: "sending" | "unsent" | "failed";
+
+  /**
+   * VortexiaChat: human-readable reason why sending failed
+   */
+  error?: string;
 } & DraftData;
 
 export interface TextSelection {
@@ -366,7 +371,22 @@ export class Draft extends AbstractStore<"draft", TypeDraft> {
           xhr.send(body);
         });
 
-        if (!success) throw "Upload Error";
+        if (!success) {
+          // VortexiaChat: mark the message as failed with a clear reason
+          // instead of leaving it stuck on "Sending..."
+          const type = (response as unknown as { type?: string } | null)?.type;
+          const error = uploadErrorText(type, xhr.status, file.name);
+          this.set(
+            "outbox",
+            channel.id,
+            this.getPendingMessages(channel.id).map((entry) =>
+              entry.idempotencyKey === idempotencyKey
+                ? { ...entry, status: "failed", error }
+                : entry,
+            ),
+          );
+          return;
+        }
 
         attachments.push(response.id);
         this.fileCache[fileId].autumnId = response.id;
@@ -764,4 +784,26 @@ export class Draft extends AbstractStore<"draft", TypeDraft> {
   get editingMessageContent() {
     return this.get().editingMessageContent;
   }
+}
+
+/**
+ * VortexiaChat: explain why the file server rejected an upload
+ */
+function uploadErrorText(
+  type: string | undefined,
+  status: number,
+  fileName: string,
+): string {
+  switch (type) {
+    case "FileTypeNotAllowed":
+      return `❌ «${fileName}»: программы (.exe, .dll, .scr) и установщики (.apk) отправлять нельзя. Упакуйте файл в .zip.`;
+    case "FileTooLarge":
+    case "PayloadTooLarge":
+      return `❌ «${fileName}»: файл слишком большой.`;
+    case "InternalError":
+      return `🛡️ «${fileName}»: сервер отклонил файл — антивирус счёл его опасным или произошла ошибка сервера.`;
+  }
+  if (status === 0) return `❌ «${fileName}»: нет связи с сервером, попробуйте ещё раз.`;
+  if (status === 413) return `❌ «${fileName}»: файл слишком большой.`;
+  return `❌ «${fileName}»: не удалось загрузить файл (${type ?? status}).`;
 }
