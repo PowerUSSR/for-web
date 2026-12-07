@@ -79,10 +79,12 @@ export function TextChannel(props: ChannelPageProps) {
   const canConnect = () =>
     props.channel.isVoice && props.channel.havePermission("Connect");
 
-  // VortexiaChat: voice channels are only for talking — no text chat there.
-  // The call fills the whole page; old messages stay hidden and are marked read.
+  // VortexiaChat: voice channels of a server are only for talking — no text
+  // chat there. The call fills the whole page; old messages stay hidden and
+  // are marked read. Direct messages and groups can call too, but they keep
+  // their text chat.
   const voice = useVoice();
-  const voiceOnly = () => props.channel.isVoice;
+  const voiceOnly = () => !!props.channel.server && props.channel.isVoice;
 
   createEffect(
     on(
