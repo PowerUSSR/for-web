@@ -47,10 +47,9 @@ interface SettingsDefinition {
   // "appearance:ligatures": boolean;
 
   /**
-   * Enable season effects
-   * TODO: implement
+   * VortexiaChat: New Year decorations (snow + garland), on by default
    */
-  // "appearance:seasonal": boolean;
+  "appearance:seasonal": boolean;
 
   // TODO: this should be part of theme
   // "appearance:transparency": boolean;
@@ -106,6 +105,7 @@ const EXPECTED_TYPES: { [K in keyof SettingsDefinition]: ValueType<K> } = {
   "appearance:unicode_emoji": "string",
   "appearance:show_send_button": "boolean",
   "appearance:compact_mode": "boolean",
+  "appearance:seasonal": "boolean",
   "advanced:copy_id": "boolean",
   "advanced:admin_panel": "boolean",
 };
@@ -149,6 +149,7 @@ export class Settings extends AbstractStore<"settings", TypeSettings> {
       "appearance:unicode_emoji": "fluent-3d",
       "appearance:show_send_button": true,
       "appearance:compact_mode": false,
+      "appearance:seasonal": true,
       "advanced:copy_id": false,
       "advanced:admin_panel": false,
     };

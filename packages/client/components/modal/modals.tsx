@@ -9,7 +9,6 @@ import { AddMembersToGroupModal } from "./modals/AddMembersToGroup";
 import { BanMemberModal } from "./modals/BanMember";
 import { BanNonMemberModal } from "./modals/BanNonMember";
 import { ChangelogModal } from "./modals/Changelog";
-import { VortexiaNewsModal } from "./modals/VortexiaNews";
 import { ChannelInfoModal } from "./modals/ChannelInfo";
 import { ChannelToggleMatureModal } from "./modals/ChannelToggleMature";
 import { CreateBotModal } from "./modals/CreateBot";
@@ -71,6 +70,8 @@ import { UserProfileModal } from "./modals/UserProfile";
 import { UserProfileMutualFriendsModal } from "./modals/UserProfileMutualFriends";
 import { UserProfileMutualGroupsModal } from "./modals/UserProfileMutualGroups";
 import { UserProfileRolesModal } from "./modals/UserProfileRoles";
+import { VortexiaFeedbackModal } from "./modals/VortexiaFeedback";
+import { VortexiaNewsModal } from "./modals/VortexiaNews";
 import { VortexiaPollModal } from "./modals/VortexiaPoll";
 import { VortexiaSoundboardModal } from "./modals/VortexiaSoundboard";
 
@@ -131,6 +132,8 @@ export function RenderModal(props: ActiveModal & { onClose: () => void }) {
       return <CustomStatusModal {...modalProps} />;
     case "vortexia_poll":
       return <VortexiaPollModal {...modalProps} />;
+    case "vortexia_feedback":
+      return <VortexiaFeedbackModal {...modalProps} />;
     case "vortexia_news":
       return <VortexiaNewsModal {...modalProps} />;
     case "vortexia_soundboard":

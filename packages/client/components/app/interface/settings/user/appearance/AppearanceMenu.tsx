@@ -55,17 +55,9 @@ export function AppearanceMenu() {
 
   return (
     <Column gap="lg">
-      <MessagePreview>
-        <Text>
-          Welcome to the new appearance menu, custom themes are not available
-          just yet but we are looking for feedback on how to best implement
-          them!
-        </Text>
-      </MessagePreview>
-
       <Column>
         <Text class="title" size="small">
-          Colours
+          Цвета
         </Text>
 
         <Row gap="xs" justify="stretch">
@@ -303,6 +295,38 @@ export function AppearanceMenu() {
           <Trans>
             Enable transparency glass/blur effects (slow on older machines)
           </Trans>
+        </Checkbox>
+
+        {/* VortexiaChat */}
+        <Checkbox
+          checked={state.settings.getValue("appearance:seasonal") !== false}
+          onChange={(e) =>
+            state.settings.setValue(
+              "appearance:seasonal",
+              e.currentTarget.checked,
+            )
+          }
+        >
+          🎄 Новогоднее оформление (снег и гирлянда, до 14 января)
+        </Checkbox>
+        <Checkbox
+          checked={state.settings.getValue("appearance:compact_mode")}
+          onChange={(e) =>
+            state.settings.setValue(
+              "appearance:compact_mode",
+              e.currentTarget.checked,
+            )
+          }
+        >
+          Компактный режим сообщений
+        </Checkbox>
+        <Checkbox
+          checked={state.settings.getValue("advanced:copy_id")}
+          onChange={(e) =>
+            state.settings.setValue("advanced:copy_id", e.currentTarget.checked)
+          }
+        >
+          Показывать «Скопировать ID» в меню
         </Checkbox>
 
         <Preview>

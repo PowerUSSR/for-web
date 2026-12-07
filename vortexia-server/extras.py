@@ -317,8 +317,16 @@ def news_save(items: list[dict]) -> None:
     os.replace(tmp, NEWS_INDEX)
 
 
-def news_public(post: dict) -> dict:
+NEWS_REACTIONS = ["👍", "❤️", "🔥", "😂", "😮", "👎"]
+
+
+def news_public(post: dict, me: str = "") -> dict:
+    reacts = post.get("reactions", {})
     return {
+        "reactions": [
+            {"emoji": e, "count": len(reacts.get(e, [])), "mine": me in reacts.get(e, [])}
+            for e in NEWS_REACTIONS
+        ],
         "id": post["id"],
         "title": post["title"],
         "markdown_content": post["text"],
@@ -376,7 +384,7 @@ async def news_latest(request: web.Request):
     items = news_load()
     if not items:
         return fail(404, "Новостей пока нет.")
-    return web.json_response(news_public(items[0]), headers={"Cache-Control": "no-cache"})
+    return web.json_response(news_public(items[0], me), headers={"Cache-Control": "no-cache"})
 
 
 async def news_list(request: web.Request):
@@ -384,7 +392,7 @@ async def news_list(request: web.Request):
     if isinstance(me, web.Response):
         return me
     return web.json_response(
-        {"posts": [news_public(p) for p in news_load()]}, headers={"Cache-Control": "no-cache"}
+        {"posts": [news_public(p, me) for p in news_load()]}, headers={"Cache-Control": "no-cache"}
     )
 
 
@@ -442,7 +450,34 @@ async def news_publish(request: web.Request):
         items = news_load()
         items.insert(0, post)
         news_save(items)
-    return web.json_response(news_public(post))
+    return web.json_response(news_public(post, me))
+
+
+async def news_react(request: web.Request):
+    """Toggle one reaction of the current user on a post."""
+    me = await news_user(request)
+    if isinstance(me, web.Response):
+        return me
+    try:
+        body = await request.json()
+    except Exception:
+        return fail(400, "Неверный запрос.")
+    emoji = body.get("emoji") if isinstance(body, dict) else None
+    if emoji not in NEWS_REACTIONS:
+        return fail(400, "Такой реакции нет.")
+    pid = request.match_info["id"]
+    async with news_lock:
+        items = news_load()
+        post = next((p for p in items if p["id"] == pid), None)
+        if not post:
+            return fail(404, "Пост не найден.")
+        users = post.setdefault("reactions", {}).setdefault(emoji, [])
+        if me in users:
+            users.remove(me)
+        else:
+            users.append(me)
+        news_save(items)
+    return web.json_response(news_public(post, me))
 
 
 async def news_delete(request: web.Request):
@@ -500,6 +535,7 @@ def main():
     app.router.add_get("/news/me", news_me)
     app.router.add_post("/news/posts", news_publish)
     app.router.add_delete("/news/posts/{id}", news_delete)
+    app.router.add_post("/news/posts/{id}/react", news_react)
     app.router.add_get("/news/img/{file}", news_image)
     app.on_startup.append(startup)
     app.on_cleanup.append(cleanup)

@@ -119,6 +119,10 @@ export type Modals =
       channel: Channel;
     }
   | {
+      type: "vortexia_feedback";
+      client: Client;
+    }
+  | {
       type: "vortexia_news";
       client: Client;
     }

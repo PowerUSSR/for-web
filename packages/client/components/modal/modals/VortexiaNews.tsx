@@ -13,6 +13,7 @@ import {
   markNewsFeedSeen,
   newsImageUrl,
   publishNews,
+  reactToNews,
 } from "@revolt/common/lib/vortexiaNews";
 import { useTime } from "@revolt/i18n";
 import { renderChangelogMarkdown } from "@revolt/markdown";
@@ -23,8 +24,35 @@ import { Modals } from "../types";
 /**
  * VortexiaChat: one news post (cover, title, date, text, photos)
  */
-export function NewsCard(props: { post: NewsPost; onDelete?: () => void }) {
+export function NewsCard(props: {
+  post: NewsPost;
+  client?: Client;
+  onDelete?: () => void;
+}) {
   const dayjs = useTime();
+  const [reactions, setReactions] = createSignal(props.post.reactions ?? []);
+  const [busy, setBusy] = createSignal(false);
+
+  async function react(emoji: string) {
+    if (!props.client || busy()) return;
+    setBusy(true);
+    // show the change at once, then take the server's numbers
+    setReactions((list) =>
+      list.map((r) =>
+        r.emoji === emoji
+          ? { ...r, mine: !r.mine, count: r.count + (r.mine ? -1 : 1) }
+          : r,
+      ),
+    );
+    try {
+      const post = await reactToNews(props.client, props.post.id, emoji);
+      setReactions(post.reactions ?? []);
+    } catch {
+      setReactions(props.post.reactions ?? []);
+    } finally {
+      setBusy(false);
+    }
+  }
 
   return (
     <Card>
@@ -67,6 +95,25 @@ export function NewsCard(props: { post: NewsPost; onDelete?: () => void }) {
               )}
             </For>
           </Photos>
+        </Show>
+        <Show when={props.client && reactions().length}>
+          <Reactions>
+            <For each={reactions()}>
+              {(r) => (
+                <ReactionButton
+                  type="button"
+                  mine={r.mine}
+                  onClick={() => react(r.emoji)}
+                  title={r.mine ? "Убрать реакцию" : "Поставить реакцию"}
+                >
+                  <span>{r.emoji}</span>
+                  <Show when={r.count}>
+                    <span>{r.count}</span>
+                  </Show>
+                </ReactionButton>
+              )}
+            </For>
+          </Reactions>
         </Show>
       </CardBody>
     </Card>
@@ -147,6 +194,7 @@ export function NewsFeed(props: { client: Client }) {
             {(post) => (
               <NewsCard
                 post={post}
+                client={props.client}
                 onDelete={canPublish() ? () => remove(post) : undefined}
               />
             )}
@@ -423,6 +471,41 @@ const RemoveThumb = styled("button", {
     background: "var(--md-sys-color-error-container)",
     color: "var(--md-sys-color-on-error-container)",
     cursor: "pointer",
+  },
+});
+
+const Reactions = styled("div", {
+  base: {
+    display: "flex",
+    flexWrap: "wrap",
+    gap: "6px",
+    marginTop: "4px",
+  },
+});
+
+const ReactionButton = styled("button", {
+  base: {
+    display: "flex",
+    alignItems: "center",
+    gap: "4px",
+    padding: "3px 10px",
+    borderRadius: "999px",
+    border: "1px solid var(--md-sys-color-outline-variant)",
+    background: "var(--md-sys-color-surface-container-high)",
+    color: "var(--md-sys-color-on-surface)",
+    fontSize: "15px",
+    cursor: "pointer",
+    transition: "transform 0.1s",
+    "&:active": { transform: "scale(0.92)" },
+  },
+  variants: {
+    mine: {
+      true: {
+        borderColor: "var(--md-sys-color-primary)",
+        background: "var(--md-sys-color-primary-container)",
+        color: "var(--md-sys-color-on-primary-container)",
+      },
+    },
   },
 });
 

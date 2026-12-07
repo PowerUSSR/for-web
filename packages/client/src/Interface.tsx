@@ -13,6 +13,7 @@ import { styled } from "styled-system/jsx";
 import { ChannelContextMenu, ServerContextMenu } from "@revolt/app";
 import { MessageCache } from "@revolt/app/interface/channels/text/MessageCache";
 import { Titlebar } from "@revolt/app/interface/desktop/Titlebar";
+import { NewYearEffects } from "@revolt/app/VortexiaNewYear";
 import { useClient, useClientLifecycle } from "@revolt/client";
 import { State } from "@revolt/client/Controller";
 import { GameActivityWorker } from "@revolt/client/GameActivityWorker";
@@ -135,6 +136,7 @@ const Interface = (props: { children: JSX.Element }) => {
 
         <NotificationsWorker />
         <GameActivityWorker />
+        <NewYearEffects />
       </AppRoot>
     </MessageCache>
   );

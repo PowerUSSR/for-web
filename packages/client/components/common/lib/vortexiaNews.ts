@@ -22,6 +22,13 @@ export interface NewsPost {
   cover: string | null;
   images: string[];
   author: string;
+  reactions?: NewsReaction[];
+}
+
+export interface NewsReaction {
+  emoji: string;
+  count: number;
+  mine: boolean;
 }
 
 function origin() {
@@ -144,6 +151,17 @@ export async function publishNews(
   if (data.cover) form.append("cover", data.cover, data.cover.name);
   for (const image of data.images) form.append("images", image, image.name);
   return call<NewsPost>(client, "/posts", { method: "POST", body: form });
+}
+
+/**
+ * Put or remove my reaction; returns the updated post
+ */
+export function reactToNews(client: Client, id: string, emoji: string) {
+  return call<NewsPost>(client, `/posts/${id}/react`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ emoji }),
+  });
 }
 
 export function deleteNews(client: Client, id: string) {

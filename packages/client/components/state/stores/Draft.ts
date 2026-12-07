@@ -809,7 +809,8 @@ function uploadErrorText(
     case "InternalError":
       return `❌ «${fileName}»: ошибка сервера при загрузке, попробуйте ещё раз.`;
   }
-  if (status === 0) return `❌ «${fileName}»: нет связи с сервером, попробуйте ещё раз.`;
+  if (status === 0)
+    return `❌ «${fileName}»: нет связи с сервером, попробуйте ещё раз.`;
   if (status === 413) return `❌ «${fileName}»: файл слишком большой.`;
   return `❌ «${fileName}»: не удалось загрузить файл (${type ?? status}).`;
 }

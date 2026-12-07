@@ -201,20 +201,12 @@ export function HomePage() {
             </Show>
             <CategoryButton
               onClick={() =>
-                openModal({
-                  type: "settings",
-                  config: "user",
-                  context: { page: "feedback" },
-                })
+                openModal({ type: "vortexia_feedback", client: client()! })
               }
-              description={
-                <Trans>
-                  Let us know how we can improve our app by giving us feedback.
-                </Trans>
-              }
+              description="Идея или ошибка? Напишите администратору — придёт лично ему."
               icon={<MdRateReview {...iconSize(22)} />}
             >
-              <Trans>Give feedback on Stoat</Trans>
+              Обратная связь
             </CategoryButton>
             <CategoryButton
               onClick={() => openModal({ type: "settings", config: "user" })}

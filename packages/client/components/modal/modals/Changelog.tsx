@@ -83,7 +83,7 @@ export function ChangelogModal(
       actions={actions}
     >
       <Column>
-        <NewsCard post={props.changelog} />
+        <NewsCard post={props.changelog} client={props.client} />
       </Column>
     </Dialog>
   );

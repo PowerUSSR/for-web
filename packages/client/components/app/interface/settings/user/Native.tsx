@@ -115,9 +115,7 @@ export default function Native() {
           action={<Checkbox checked={autostart()} />}
           onClick={toggleAutostart}
           icon={<Symbol>exit_to_app</Symbol>}
-          description={
-            <Trans>Launch Stoat when you log into your computer.</Trans>
-          }
+          description="Запускать VortexiaChat при входе в Windows."
         >
           <Trans>Start with Computer</Trans>
         </CategoryButton>
@@ -126,29 +124,23 @@ export default function Native() {
             "startMinimisedToTray",
             "minimize",
             t`Start Minimised to Tray`,
-            t`Stoat will start in the system tray.`,
+            "VortexiaChat запустится свёрнутым в трей.",
           )}
         {CheckboxButton(
           "minimiseToTray",
           "cancel_presentation",
           t`Minimise to Tray`,
-          t`Instead of closing, Stoat will hide in your tray.`,
+          "Вместо закрытия VortexiaChat спрячется в трей.",
         )}
         {CheckboxButton(
           "customFrame",
           "web_asset",
           t`Custom window frame`,
-          t`Let Stoat use its own custom titlebar.`,
+          "Своя рамка окна VortexiaChat.",
         )}
       </CategoryButton.Group>
 
       <CategoryButton.Group>
-        {CheckboxButton(
-          "discordRpc",
-          "groups_2",
-          t`Discord RPC`,
-          t`Rep Stoat using Discord rich presence.`,
-        )}
         {CheckboxButton(
           "spellchecker",
           "spellcheck",
@@ -172,7 +164,7 @@ export default function Native() {
             </>
           }
         >
-          <Trans>Stoat for Desktop</Trans>
+          VortexiaChat для ПК
         </CategoryButton>
       </CategoryButton.Group>
     </Column>
