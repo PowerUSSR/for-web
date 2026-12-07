@@ -4,6 +4,7 @@ import { Trans, useLingui } from "@lingui/solid/macro";
 import { css } from "styled-system/css";
 import { styled } from "styled-system/jsx";
 
+import { BackgroundSettings } from "@revolt/app/VortexiaBackground";
 import { useUser } from "@revolt/client";
 import {
   UNICODE_EMOJI_PACKS,
@@ -328,6 +329,8 @@ export function AppearanceMenu() {
         >
           Показывать «Скопировать ID» в меню
         </Checkbox>
+
+        <BackgroundSettings />
 
         <Preview>
           <MessagePreview>
