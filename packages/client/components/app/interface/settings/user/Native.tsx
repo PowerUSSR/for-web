@@ -44,6 +44,14 @@ declare global {
       isWayland?(): Promise<boolean>;
       /** VortexiaChat: running game reported by the Windows app */
       onGameActivity?(callback: (game: string | null) => void): void;
+      /** VortexiaChat 1.6.8+: own background picture kept on this computer */
+      background?: {
+        get(): Promise<{ data: Uint8Array; mime: string } | null>;
+        pick(): Promise<
+          { data: Uint8Array; mime: string } | { error: string } | null
+        >;
+        clear(): Promise<boolean>;
+      };
     };
 
     desktopConfig: {
